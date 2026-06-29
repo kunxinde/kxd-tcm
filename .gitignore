@@ -1,0 +1,14 @@
+# 依赖和构建产物
+server/
+server_new/
+server_old/
+node_modules/
+data.db
+start.sh
+
+# 工作区文件
+.workbuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>坤心德中医 · 管理后台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cinnabar: #a83232;
+    --cinnabar-dark: #8b2828;
+    --gold: #b8935a;
+    --ink: #2b2420;
+    --bg-paper: #f5f0e6;
+    --bg-card: #fdfbf7;
+  }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: var(--bg-paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* 登录页面 */
+  .login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .login-box {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 48px 40px;
+    box-shadow: 0 8px 32px rgba(120, 90, 50, 0.15);
+    width: 380px;
+    text-align: center;
+  }
+  .login-logo {
+    width: 100px; height: auto;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: inline-block;
+  }
+  .login-logo img {
+    width: 100%; height: auto;
+  }
+  .login-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--cinnabar);
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    font-size: 14px;
+    color: #6b5d52;
+    margin-bottom: 32px;
+  }
+  .login-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #d9cdb8;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #fff;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-input:focus { border-color: var(--cinnabar); }
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--cinnabar);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .login-btn:hover { background: var(--cinnabar-dark); }
+  .login-error { color: var(--cinnabar); font-size: 13px; margin-top: 8px; display: none; }
+
+  /* 主面板 */
+  .admin-page { display: none; }
+  .admin-page.show { display: block; }
+  .login-page.hide { display: none; }
+
+  .top-bar {
+    background: var(--cinnabar);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(168, 50, 50, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-bar h1 {
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .top-actions { display: flex; gap: 12px; }
+  .top-btn {
+    padding: 8px 16px;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    color: #fff;
+    background: transparent;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .top-btn:hover { background: rgba(255,255,255,0.15); }
+  .top-btn.danger { border-color: rgba(255,255,255,0.6); }
+
+  .content { padding: 24px; max-width: 960px; margin: 0 auto; }
+
+  /* 统计卡片 */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(120,90,50,0.08);
+  }
+  .stat-num {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--cinnabar);
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 14px; color: #6b5d52; }
+
+  /* 体质分布 */
+  .dist-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(120,90,50,0.08);
+  }
+  .dist-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .dist-bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .dist-name { font-size: 14px; width: 60px; text-align: right; color: #6b5d52; }
+  .dist-bar-wrap { flex: 1; height: 24px; background: #e8dfd0; border-radius: 12px; position: relative; }
+  .dist-bar-fill {
+    height: 100%;
+    background: var(--cinnabar);
+    border-radius: 12px;
+    transition: width 0.5s;
+    min-width: 2px;
+  }
+  .dist-count { font-size: 14px; width: 40px; color: var(--cinnabar); font-weight: bold; }
+
+  /* 数据表格 */
+  .table-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(120,90,50,0.08);
+  }
+  .table-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .export-btn {
+    padding: 8px 16px;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .export-btn:hover { background: #a07d48; }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .admin-table th {
+    background: #e8dfd0;
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: bold;
+    border-bottom: 2px solid var(--gold);
+  }
+  .admin-table td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid #e8dfd0;
+  }
+  .admin-table tr:hover td { background: rgba(168,50,50,0.04); }
+  .type-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--cinnabar);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  .phone-cell { font-weight: bold; }
+
+  .empty-msg {
+    text-align: center;
+    padding: 40px;
+    color: #6b5d52;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .loading-state { text-align: center; padding: 20px; color: #6b5d52; }
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div style="width:100px;height:auto;background:#fff;padding:8px;border-radius:8px;display:inline-block;position:relative;overflow:hidden;">
+        <img src="logo.png" alt="坤心德" style="width:100%;height:auto;">
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:#a83232;mix-blend-mode:color;pointer-events:none;"></div>
+      </div>
+    </div>
+    <div class="login-title">坤心德中医 · 管理后台</div>
+    <div class="login-sub">患者数据管理中心</div>
+    <input class="login-input" id="pwdInput" type="password" placeholder="请输入管理员密码" autocomplete="off">
+    <button class="login-btn" onclick="doLogin()">进入后台</button>
+    <div class="login-error" id="loginError">密码错误</div>
+  </div>
+</div>
+
+<!-- 管理面板 -->
+<div class="admin-page" id="adminPage">
+  <div class="top-bar">
+    <h1>坤心德中医 · 管理后台</h1>
+    <div class="top-actions">
+      <button class="top-btn" onclick="refreshData()">刷新数据</button>
+      <button class="top-btn danger" onclick="clearData()">清空数据</button>
+      <button class="top-btn" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- 统计概览 -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card"><div class="stat-num" id="statTotal">-</div><div class="stat-label">总客户数</div></div>
+      <div class="stat-card"><div class="stat-num" id="statToday">-</div><div class="stat-label">今日新增</div></div>
+      <div class="stat-card"><div class="stat-num" id="statPercent">-</div><div class="stat-label">今日占比</div></div>
+    </div>
+
+    <!-- 体质分布 -->
+    <div class="dist-card" id="distCard">
+      <div class="dist-title">体质类型分布</div>
+      <div id="distBars"></div>
+    </div>
+
+    <!-- 客户列表 -->
+    <div class="table-card">
+      <div class="table-title">
+        <span>客户数据列表</span>
+        <button class="export-btn" onclick="exportCSV()">导出CSV</button>
+      </div>
+      <div id="tableWrap">
+        <div class="loading-state">正在加载数据...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // 管理员密码（前端校验）
+  const ADMIN_PASSWORD = 'kxd2026';
+
+  // Supabase 云数据库配置
+  const SUPABASE_URL = 'https://ahnzdisrcihhbomrjolz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_kWsAy55B7-PmShDAtQnnFQ_0tduhKf5';
+
+  // 体质名称
+  const TYPE_NAMES = ['平和质','气虚质','阳虚质','阴虚质','痰湿质','湿热质','血瘀质','气郁质','特禀质'];
+
+  let allPatients = []; // 缓存所有患者数据
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // 登录（前端密码校验）
+  function doLogin() {
+    const pwd = document.getElementById('pwdInput').value;
+    if (!pwd) { showToast('请输入密码'); return; }
+    if (pwd !== ADMIN_PASSWORD) {
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('pwdInput').value = '';
+      setTimeout(() => document.getElementById('loginError').style.display = 'none', 2000);
+      return;
+    }
+    document.getElementById('loginPage').classList.add('hide');
+    document.getElementById('adminPage').classList.add('show');
+    showToast('登录成功');
+    refreshData();
+  }
+
+  // 从Supabase获取所有患者数据
+  async function fetchPatients() {
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/patients?select=*&order=created_at.desc', {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        }
+      });
+      if (!res.ok) {
+        throw new Error('获取数据失败: ' + res.status);
+      }
+      allPatients = await res.json();
+      return allPatients;
+    } catch (err) {
+      console.error('fetchPatients error:', err);
+      showToast('数据加载失败，请检查网络连接');
+      return [];
+    }
+  }
+
+  // 刷新数据
+  async function refreshData() {
+    const patients = await fetchPatients();
+    const today = new Date().toISOString().slice(0, 10);
+
+    // 统计
+    const total = patients.length;
+    const todayCount = patients.filter(p => p.created_at && p.created_at.slice(0, 10) === today).length;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statToday').textContent = todayCount;
+    document.getElementById('statPercent').textContent = total > 0 ? Math.round(todayCount / total * 100) + '%' : '0%';
+
+    // 体质分布
+    const distribution = {};
+    TYPE_NAMES.forEach(n => distribution[n] = 0);
+    patients.forEach(p => {
+      if (p.constitution && distribution.hasOwnProperty(p.constitution)) {
+        distribution[p.constitution]++;
+      }
+    });
+    const maxCount = Math.max(...Object.values(distribution), 1);
+    const distHtml = TYPE_NAMES.map(name => {
+      const count = distribution[name];
+      return `
+        <div class="dist-bar-row">
+          <div class="dist-name">${name}</div>
+          <div class="dist-bar-wrap">
+            <div class="dist-bar-fill" style="width:${Math.round(count/maxCount*100)}%"></div>
+          </div>
+          <div class="dist-count">${count}人</div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('distBars').innerHTML = distHtml;
+
+    // 数据表格
+    if (patients.length === 0) {
+      document.getElementById('tableWrap').innerHTML = `
+        <div class="empty-msg">暂无客户数据<br>患者完成手机验证后会自动记录到云端数据库</div>
+      `;
+      return;
+    }
+
+    const rows = patients.map((p, i) => {
+      const time = p.created_at ? formatTime(p.created_at) : '--';
+      return `
+        <tr>
+          <td>${patients.length - i}</td>
+          <td class="phone-cell">${p.phone || '--'}</td>
+          <td><span class="type-badge">${p.constitution || '--'}</span></td>
+          <td>${p.sub_constitutions || '无'}</td>
+          <td>${p.main_level || '--'}</td>
+          <td>${time}</td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('tableWrap').innerHTML = `
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>手机号</th>
+            <th>主体质</th>
+            <th>兼体质</th>
+            <th>体质等级</th>
+            <th>提交时间</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function formatTime(iso) {
+    const d = new Date(iso);
+    const y = d.getFullYear();
+    const m = (d.getMonth() + 1).toString().padStart(2, '0');
+    const day = d.getDate().toString().padStart(2, '0');
+    const h = d.getHours().toString().padStart(2, '0');
+    const min = d.getMinutes().toString().padStart(2, '0');
+    return `${y}-${m}-${day} ${h}:${min}`;
+  }
+
+  // 导出CSV
+  function exportCSV() {
+    if (allPatients.length === 0) { showToast('暂无数据可导出'); return; }
+
+    const header = '序号,手机号,主体质,兼体质,体质等级,平和质得分,气虚质得分,阳虚质得分,阴虚质得分,痰湿质得分,湿热质得分,血瘀质得分,气郁质得分,特禀质得分,提交时间\n';
+    const rows = allPatients.map((p, i) => {
+      const scores = p.scores || {};
+      return `${i+1},${p.phone},${p.constitution},"${p.sub_constitutions || ''}",${p.main_level || ''},${scores['平和质']||0},${scores['气虚质']||0},${scores['阳虚质']||0},${scores['阴虚质']||0},${scores['痰湿质']||0},${scores['湿热质']||0},${scores['血瘀质']||0},${scores['气郁质']||0},${scores['特禀质']||0},${p.created_at || ''}`;
+    }).join('\n');
+
+    const csv = header + rows;
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '坤心德中医_客户数据_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV已导出');
+  }
+
+  // 清空数据
+  async function clearData() {
+    if (!confirm('确定要清空所有客户数据吗？此操作不可恢复！')) return;
+
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/patients?id.gt.0', {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=minimal'
+        }
+      });
+      if (res.ok) {
+        showToast('数据已清空');
+        refreshData();
+      } else {
+        showToast('清空失败: ' + res.status);
+      }
+    } catch (err) {
+      showToast('操作失败');
+    }
+  }
+
+  // 退出登录
+  function logout() {
+    document.getElementById('adminPage').classList.remove('show');
+    document.getElementById('loginPage').classList.remove('hide');
+    document.getElementById('pwdInput').value = '';
+  }
+
+  // 回车登录
+  document.getElementById('pwdInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>坤心德中医 · 体质辨识</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  :root {
+    --bg-paper: #f5f0e6;
+    --bg-card: #fdfbf7;
+    --ink: #2b2420;
+    --ink-light: #6b5d52;
+    --cinnabar: #a83232;
+    --cinnabar-dark: #8b2828;
+    --gold: #b8935a;
+    --gold-light: #d4b886;
+    --jade: #5a7d6a;
+    --border: #d9cdb8;
+    --shadow: 0 2px 16px rgba(120, 90, 50, 0.12);
+  }
+
+  body {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    background: var(--bg-paper);
+    color: var(--ink);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* 宣纸纹理背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: 
+      radial-gradient(circle at 20% 30%, rgba(184, 147, 90, 0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(168, 50, 50, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.4s ease;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ 欢迎页 ============ */
+  #page-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    min-height: 100vh;
+    text-align: center;
+  }
+
+  .seal {
+    width: 130px; height: auto;
+    background: #ffffff;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .seal img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .seal::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #a83232;
+    mix-blend-mode: color;
+    pointer-events: none;
+  }
+
+  .brand-name {
+    font-size: 18px;
+    color: var(--cinnabar);
+    letter-spacing: 5px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-name::before,
+  .brand-name::after {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  .welcome-title {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--ink);
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+  }
+
+  .welcome-subtitle {
+    font-size: 14px;
+    color: var(--ink-light);
+    letter-spacing: 4px;
+    margin-bottom: 36px;
+  }
+
+  .welcome-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-bottom: 30px;
+  }
+
+  .welcome-desc {
+    font-size: 15px;
+    color: var(--ink-light);
+    line-height: 2;
+    margin-bottom: 16px;
+    text-align: left;
+    background: var(--bg-card);
+    padding: 24px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .welcome-desc p { margin-bottom: 10px; }
+  .welcome-desc p:last-child { margin-bottom: 0; }
+  .welcome-desc .label {
+    color: var(--cinnabar);
+    font-weight: bold;
+    margin-right: 6px;
+  }
+
+  .welcome-features {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 36px;
+    width: 100%;
+  }
+
+  .feature-item {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+  .feature-item .num { font-size: 22px; color: var(--cinnabar); font-weight: bold; }
+  .feature-item .text { font-size: 11px; color: var(--ink-light); margin-top: 4px; }
+
+  .btn-primary {
+    background: var(--cinnabar);
+    color: #fdfbf7;
+    border: none;
+    padding: 15px 48px;
+    font-size: 17px;
+    font-family: inherit;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 4px;
+    box-shadow: 0 4px 14px rgba(168, 50, 50, 0.35);
+    transition: all 0.2s;
+  }
+  .btn-primary:active { transform: scale(0.96); box-shadow: 0 2px 8px rgba(168, 50, 50, 0.3); }
+  .btn-primary:disabled { background: var(--ink-light); box-shadow: none; opacity: 0.6; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-light);
+    border: 1px solid var(--border);
+    padding: 12px 32px;
+    font-size: 15px;
+    font-family: inherit;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { background: var(--border); }
+
+  /* ============ 答题页 ============ */
+  #page-quiz { padding: 0; }
+
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    background: var(--bg-paper);
+    z-index: 10;
+    padding: 16px 24px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quiz-progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .quiz-progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cinnabar), var(--gold));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .quiz-progress-text {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-light);
+  }
+  .quiz-progress-text .current { color: var(--cinnabar); font-weight: bold; }
+
+  .quiz-body {
+    padding: 28px 24px 100px;
+  }
+
+  .quiz-category {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--gold);
+    background: rgba(184, 147, 90, 0.12);
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question {
+    font-size: 21px;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 28px;
+    font-weight: bold;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quiz-option {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .quiz-option:active { transform: scale(0.98); }
+  .quiz-option.selected {
+    border-color: var(--cinnabar);
+    background: rgba(168, 50, 50, 0.06);
+    color: var(--cinnabar);
+  }
+  .quiz-option .dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .quiz-option.selected .dot {
+    border-color: var(--cinnabar);
+    background: var(--cinnabar);
+  }
+  .quiz-option.selected .dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #fdfbf7;
+  }
+  .quiz-option .score-label {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-light);
+  }
+  .quiz-option.selected .score-label { color: var(--cinnabar); }
+
+  .quiz-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .quiz-nav .btn-secondary { flex: 1; text-align: center; }
+  .quiz-nav .btn-primary { flex: 1; padding: 12px; font-size: 15px; letter-spacing: 2px; }
+
+  /* ============ 验证页 ============ */
+  #page-verify {
+    padding: 40px 28px;
+    min-height: 100vh;
+  }
+
+  .verify-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 20px;
+    background: rgba(168, 50, 50, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+  }
+
+  .verify-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .verify-desc {
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-light);
+    margin-bottom: 30px;
+    line-height: 1.8;
+  }
+
+  .verify-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    margin-bottom: 24px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .form-input-row {
+    display: flex;
+    gap: 10px;
+  }
+  .form-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--bg-paper);
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--cinnabar); }
+  .form-input::placeholder { color: #c4b8a8; }
+
+  .btn-code {
+    background: var(--bg-paper);
+    border: 1px solid var(--cinnabar);
+    color: var(--cinnabar);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-code:disabled { border-color: var(--border); color: var(--ink-light); }
+  .btn-code:active:not(:disabled) { background: rgba(168, 50, 50, 0.06); }
+
+  .verify-qr-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .verify-qr-section .qr-label {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .verify-qr-section .qr-hint {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+  }
+
+  .qr-box {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+  .qr-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-light);
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .verify-submit-row {
+    margin-top: 24px;
+  }
+  .verify-submit-row .btn-primary { width: 100%; }
+
+  .privacy-text {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* ============ 结果页 ============ */
+  #page-result { padding: 0 0 60px; }
+
+  .result-hero {
+    background: linear-gradient(135deg, var(--cinnabar) 0%, var(--cinnabar-dark) 100%);
+    padding: 40px 28px 36px;
+    text-align: center;
+    color: #fdfbf7;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -20px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .result-hero .label {
+    font-size: 13px;
+    opacity: 0.8;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .result-hero .type-name {
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+  }
+  .result-hero .type-tag {
+    display: inline-block;
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 14px;
+    border-radius: 20px;
+    margin-top: 4px;
+  }
+
+  .result-score-section {
+    padding: 24px;
+  }
+
+  .result-score-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-score-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    background: var(--cinnabar);
+    border-radius: 2px;
+  }
+
+  .score-bar-item {
+    margin-bottom: 12px;
+  }
+  .score-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  .score-bar-header .name { color: var(--ink); }
+  .score-bar-header .value { color: var(--ink-light); }
+  .score-bar-header .value.active { color: var(--cinnabar); font-weight: bold; }
+
+  .score-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .result-detail-card {
+    background: var(--bg-card);
+    margin: 0 16px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .result-detail-card .card-header {
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-detail-card .card-header .icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .result-detail-card .card-body {
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-light);
+  }
+  .result-detail-card .card-body strong { color: var(--ink); }
+
+  .result-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .result-tag {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(184, 147, 90, 0.12);
+    color: var(--gold);
+  }
+
+  .result-cta {
+    margin: 24px 16px;
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 20px;
+  }
+  .result-cta .cta-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .result-cta .cta-desc {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+  .result-cta .qr-box { margin-bottom: 16px; }
+  .result-cta .btn-primary { width: 100%; }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px;
+    margin-top: 20px;
+  }
+  .result-actions .btn-secondary { flex: 1; text-align: center; }
+
+  /* 提示弹窗 */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(43, 36, 32, 0.9);
+    color: #fdfbf7;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* loading遮罩 */
+  .loading-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg-paper);
+    z-index: 998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--cinnabar);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loading-text { font-size: 14px; color: var(--ink-light); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ 后台管理页 ============ */
+</style>
+</head>
+<body>
+
+<!-- ========== 欢迎页 ========== -->
+<div class="page active" id="page-welcome">
+  <div class="seal"><img src="logo.png" alt="坤心德中医"></div>
+  <div class="brand-name">坤心德中医体质辨识</div>
+  <div class="welcome-subtitle">辨明体质 · 因人施养</div>
+  <div class="welcome-divider"></div>
+
+  <div class="welcome-features">
+    <div class="feature-item">
+      <div class="num">40</div>
+      <div class="text">道辨证题</div>
+    </div>
+    <div class="feature-item">
+      <div class="num">9</div>
+      <div class="text">种体质</div>
+    </div>
+    <div class="feature-item">
+      <div class="num">5</div>
+      <div class="text">分钟完成</div>
+    </div>
+  </div>
+
+  <div class="welcome-desc">
+    <p><span class="label">依据</span>中华中医药学会《中医体质分类与判定》标准</p>
+    <p><span class="label">流程</span>回答40道问题，获取个人体质分析报告</p>
+    <p><span class="label">内容</span>体质特征、易患疾病、饮食起居调理方案</p>
+    <p><span class="label">隐私</span>测评数据仅用于体质分析，严格保密</p>
+  </div>
+
+  <button class="btn-primary" onclick="startQuiz()">开始测评</button>
+</div>
+
+<!-- ========== 答题页 ========== -->
+<div class="page" id="page-quiz">
+  <div class="quiz-header">
+    <div class="quiz-progress-bar">
+      <div class="fill" id="progressFill" style="width: 2.5%"></div>
+    </div>
+    <div class="quiz-progress-text">
+      <span><span class="current" id="currentNum">1</span> / 40</span>
+      <span id="categoryLabel">平和质</span>
+    </div>
+  </div>
+  <div class="quiz-body" id="quizBody"></div>
+  <div class="quiz-nav" style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg-paper);padding:12px 24px;border-top:1px solid var(--border);box-sizing:border-box;">
+    <button class="btn-secondary" id="btnPrev" onclick="prevQuestion()">上一题</button>
+    <button class="btn-primary" id="btnNext" onclick="nextQuestion()">下一题</button>
+  </div>
+</div>
+
+<!-- ========== 验证页 ========== -->
+<div class="page" id="page-verify">
+  <div class="verify-icon">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a83232" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </svg>
+  </div>
+  <div class="verify-title">查看您的体质报告</div>
+  <div class="verify-desc">您的体质分析已完成<br>请验证手机号后查看完整报告</div>
+
+  <div class="verify-form">
+    <div class="form-group">
+      <label class="form-label">手机号码</label>
+      <div class="form-input-row">
+        <input type="tel" class="form-input" id="phoneInput" placeholder="请输入手机号" maxlength="11">
+      </div>
+    </div>
+  </div>
+
+  <div class="verify-qr-section">
+    <div class="qr-label">添加坤心德中医师微信</div>
+    <div class="qr-hint">扫码添加专属中医师，获取一对一调理方案</div>
+    <div class="qr-box" id="verifyQrBox">
+      <img src="wechat-qrcode.png" alt="医师微信二维码" style="width:100%;height:100%;object-fit:contain;">
+    </div>
+  </div>
+
+  <div class="verify-submit-row">
+    <button class="btn-primary" onclick="submitVerify()">查看体质报告</button>
+    <div class="privacy-text">
+      提交即表示同意《用户隐私协议》<br>
+      您的手机号仅用于发送体质报告，坤心德中医承诺不会泄露
+    </div>
+  </div>
+  <div style="text-align:center;font-size:12px;color:var(--ink-light);margin-top:20px;letter-spacing:2px;">
+    坤心德中医 · 传承国粹 守护健康
+  </div>
+</div>
+
+<!-- ========== 结果页 ========== -->
+<div class="page" id="page-result">
+  <div class="result-hero">
+    <div class="label">您的体质类型</div>
+    <div class="type-name" id="resultTypeName">--</div>
+    <div class="type-tag" id="resultTypeTag">--</div>
+  </div>
+
+  <div class="result-score-section">
+    <div class="result-score-title">九种体质得分</div>
+    <div id="scoreBars"></div>
+  </div>
+
+  <div id="resultDetails"></div>
+
+  <div class="result-cta">
+    <div class="cta-title">坤心德中医 · 个性化调理方案</div>
+    <div class="cta-desc">扫码添加坤心德专属中医师微信<br>为您制定一对一体质调理计划</div>
+    <div class="qr-box" style="width:160px;height:160px;margin-bottom:16px;">
+      <img src="wechat-qrcode.png" alt="医师微信二维码" style="width:100%;height:100%;object-fit:contain;">
+    </div>
+    <button class="btn-primary" onclick="copyWechat()">复制微信号添加</button>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn-secondary" onclick="restartQuiz()">重新测试</button>
+    <button class="btn-secondary" onclick="shareResult()">分享好友</button>
+  </div>
+  <div style="text-align:center;font-size:12px;color:var(--ink-light);margin-top:24px;letter-spacing:2px;padding-bottom:10px;">
+    坤心德中医 · 传承国粹 守护健康
+  </div>
+</div>
+
+<!-- 提示 -->
+<div class="toast" id="toast"></div>
+<!-- 加载 -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">正在分析您的体质...</div>
+</div>
+
+<script>
+// ============================================================
+//  题库数据 - 基于中医九种体质标准
+// ============================================================
+const QUESTIONS = [
+  // 平和质 (5题) - 得分越高越平和
+  { id: 1, type: 'pinghe', text: '您精力充沛，每天不易感到疲乏吗？' },
+  { id: 2, type: 'pinghe', text: '您说话声音洪亮、气息充足吗？' },
+  { id: 3, type: 'pinghe', text: '您情绪积极稳定、乐观开朗吗？' },
+  { id: 4, type: 'pinghe', text: '您能较好地适应外界自然和社会环境的变化吗？' },
+  { id: 5, type: 'pinghe', text: '您睡眠良好，醒后精神饱满吗？' },
+
+  // 气虚质 (5题)
+  { id: 6, type: 'qixu', text: '您容易疲乏无力、精力不足吗？' },
+  { id: 7, type: 'qixu', text: '您容易气短、呼吸短促吗？' },
+  { id: 8, type: 'qixu', text: '您容易心慌、心跳偏快吗？' },
+  { id: 9, type: 'qixu', text: '您容易感冒，抵抗力较弱吗？' },
+  { id: 10, type: 'qixu', text: '您活动后容易出虚汗吗？' },
+
+  // 阳虚质 (4题)
+  { id: 11, type: 'yangxu', text: '您手脚发凉，尤其怕冷吗？' },
+  { id: 12, type: 'yangxu', text: '您胃脘部、背部或腰膝部怕冷吗？' },
+  { id: 13, type: 'yangxu', text: '您容易腹泻、大便不成形吗？' },
+  { id: 14, type: 'yangxu', text: '您吃生冷食物后容易腹部不适吗？' },
+
+  // 阴虚质 (4题)
+  { id: 15, type: 'yinxu', text: '您手脚心发热、容易烦躁不安吗？' },
+  { id: 16, type: 'yinxu', text: '您经常口干咽燥、总想喝水吗？' },
+  { id: 17, type: 'yinxu', text: '您两颧潮红、有发热感吗？' },
+  { id: 18, type: 'yinxu', text: '您皮肤干燥、容易起皮脱屑吗？' },
+
+  // 痰湿质 (4题)
+  { id: 19, type: 'tanshi', text: '您感到身体沉重、不轻松不爽快吗？' },
+  { id: 20, type: 'tanshi', text: '您额头或面部油脂分泌较多吗？' },
+  { id: 21, type: 'tanshi', text: '您腹部肥满松软吗？' },
+  { id: 22, type: 'tanshi', text: '您嘴里经常有黏腻感吗？' },
+
+  // 湿热质 (4题)
+  { id: 23, type: 'shire', text: '您面部或鼻部容易出油、生痤疮吗？' },
+  { id: 24, type: 'shire', text: '您常感到口苦或嘴里有异味吗？' },
+  { id: 25, type: 'shire', text: '您大便黏滞不爽、有解不尽的感觉吗？' },
+  { id: 26, type: 'shire', text: '您小便时尿道有发热感、尿色偏深吗？' },
+
+  // 血瘀质 (4题)
+  { id: 27, type: 'xueyu', text: '您皮肤容易出现淤青、瘀斑吗？' },
+  { id: 28, type: 'xueyu', text: '您有黑眼圈、面色晦暗吗？' },
+  { id: 29, type: 'xueyu', text: '您容易健忘、丢三落四吗？' },
+  { id: 30, type: 'xueyu', text: '您皮肤偏干粗糙、嘴唇颜色偏暗吗？' },
+
+  // 气郁质 (5题)
+  { id: 31, type: 'qiyu', text: '您常常闷闷不乐、情绪低沉吗？' },
+  { id: 32, type: 'qiyu', text: '您容易多愁善感、感情脆弱吗？' },
+  { id: 33, type: 'qiyu', text: '您容易感到紧张、焦虑不安吗？' },
+  { id: 34, type: 'qiyu', text: '您常常叹气、感到胸闷不舒吗？' },
+  { id: 35, type: 'qiyu', text: '您容易乳房胀痛或咽喉有异物感吗？' },
+
+  // 特禀质 (5题)
+  { id: 36, type: 'tebin', text: '您没有感冒时也会打喷嚏、鼻塞流涕吗？' },
+  { id: 37, type: 'tebin', text: '您容易对药物、食物、气味、花粉等过敏吗？' },
+  { id: 38, type: 'tebin', text: '您皮肤容易起荨麻疹、风团吗？' },
+  { id: 39, type: 'tebin', text: '您皮肤一抓就红、容易出现抓痕吗？' },
+  { id: 40, type: 'tebin', text: '您对季节变化敏感，容易引发不适吗？' },
+];
+
+// 评分选项
+const OPTIONS = [
+  { score: 1, label: '没有', desc: '几乎没有' },
+  { score: 2, label: '很少', desc: '偶尔出现' },
+  { score: 3, label: '有时', desc: '时有发生' },
+  { score: 4, label: '经常', desc: '经常如此' },
+  { score: 5, label: '总是', desc: '总是如此' },
+];
+
+// 体质分类名称映射
+const TYPE_NAMES = {
+  pinghe: '平和质',
+  qixu:   '气虚质',
+  yangxu: '阳虚质',
+  yinxu:  '阴虚质',
+  tanshi: '痰湿质',
+  shire:  '湿热质',
+  xueyu:  '血瘀质',
+  qiyu:   '气郁质',
+  tebin:  '特禀质',
+};
+
+// 每种体质的题目数量
+const TYPE_COUNTS = {};
+QUESTIONS.forEach(q => { TYPE_COUNTS[q.type] = (TYPE_COUNTS[q.type] || 0) + 1; });
+
+// ============================================================
+//  体质详细数据 (结果展示)
+// ============================================================
+const CONSTITUTIONS = {
+  pinghe: {
+    name: '平和质',
+    color: '#5a7d6a',
+    desc: '体形匀称健壮，面色润泽，头发稠密有光泽，目光有神，鼻色明润，嗅觉通利，唇色红润，不易疲劳，精力充沛，耐受寒热，睡眠良好，胃纳佳，二便正常，舌色淡红，苔薄白。性格随和开朗。平素患病较少。',
+    features: ['体形匀称', '面色润泽', '精力充沛', '睡眠良好', '性格开朗'],
+    prone: '平素患病较少，对自然环境和社会环境适应能力较强。',
+    diet: '饮食有节，不过咸不过甜，不偏食偏嗜。粗细搭配，多食蔬菜水果，少食辛辣油腻。',
+    exercise: '坚持规律运动，年轻人可跑步、打球，老年人可散步、打太极拳。',
+    lifestyle: '起居有常，劳逸结合。顺应四时，春防风、夏防暑、秋防燥、冬防寒。',
+    emotion: '保持开朗乐观的心态，与人为善，情绪平和。',
+  },
+  qixu: {
+    name: '气虚质',
+    color: '#d4a843',
+    desc: '肌肉松软不实，平素语音低弱、气短懒言、容易疲乏、精神不振，易出汗，舌淡红、舌边有齿痕，脉弱。性格内向、不喜冒险。易患感冒、内脏下垂等疾病，病后康复缓慢。',
+    features: ['气短懒言', '容易疲乏', '易出虚汗', '精神不振', '抵抗力弱'],
+    prone: '易患感冒、内脏下垂、慢性疲劳综合征等疾病，病后康复缓慢。',
+    diet: '多食益气健脾食物，如黄豆、白扁豆、鸡肉、香菇、大枣、桂圆、蜂蜜等。少食耗气食物如槟榔、空心菜、生萝卜。',
+    exercise: '以柔缓运动为主，如散步、太极拳、八段锦。不宜做大负荷、出大汗的运动，忌用猛力或长久憋气。',
+    lifestyle: '起居宜规律，不可熬夜。注意保暖，特别是背部、腰腹和足部。避免过度劳累。',
+    emotion: '宜培养乐观豁达心态，不宜过度思虑。可多参加社交活动，培养兴趣爱好。',
+  },
+  yangxu: {
+    name: '阳虚质',
+    color: '#c46b3d',
+    desc: '肌肉松软不实，平素畏冷、手足不温，喜热饮食，精神不振，舌淡胖嫩，脉沉迟。性格沉静、内向。易患痰饮、肿胀、泄泻等病。',
+    features: ['手足不温', '畏寒怕冷', '喜热饮食', '精神不振', '舌淡胖嫩'],
+    prone: '易患痰饮、水肿、腹泻、阳痿、宫寒不孕等疾病，感邪易从寒化。',
+    diet: '多食温阳食物，如羊肉、牛肉、狗肉、鸡肉、鳝鱼、虾、韭菜、生姜、核桃、栗子等。少食生冷寒凉食物，如西瓜、梨、苦瓜、绿豆等。',
+    exercise: '可选择舒缓柔和的运动，如慢跑、散步、太极拳、五禽戏。冬天避免在大风、大寒、大雾中锻炼。可常做艾灸、泡脚。',
+    lifestyle: '起居注意保暖，尤其是背部、腰腹和下肢。夏勿贪凉，冬宜暖居。避免长时间吹空调。',
+    emotion: '保持积极向上的心态，多参加户外活动，多晒太阳（尤其是背部），培养热情开朗的性格。',
+  },
+  yinxu: {
+    name: '阴虚质',
+    color: '#a0506e',
+    desc: '体形偏瘦，手足心热，平素口燥咽干，鼻微干，喜冷饮，大便干燥，舌红少津，脉细数。性情急躁、外向好动。易患虚劳、失精、不寐等。',
+    features: ['手足心热', '口燥咽干', '喜冷饮', '大便干燥', '性情急躁'],
+    prone: '易患失眠、便秘、更年期综合征、甲亢、干咳等阴虚内热疾病。',
+    diet: '多食滋阴润燥食物，如银耳、百合、莲子、梨、鸭肉、猪皮、龟肉、甲鱼、黑芝麻等。少食辛辣燥热食物，如羊肉、辣椒、葱蒜、烧烤等。',
+    exercise: '只适合做中小强度、间断性运动，如太极拳、八段锦、游泳。避免剧烈运动和在炎热环境下出汗过多。',
+    lifestyle: '起居忌熬夜，保证充足睡眠。中午宜小憩。环境宜安静凉爽，避免高温酷暑环境。戒烟限酒。',
+    emotion: '宜静心养性，克制急躁情绪。可练习书法、下棋、听轻音乐等舒缓活动，减少恼怒伤阴。',
+  },
+  tanshi: {
+    name: '痰湿质',
+    color: '#8a9a5b',
+    desc: '体形肥胖，腹部肥满松软，面部油脂较多，多汗且黏，胸闷，痰多，口黏腻或甜，喜食肥甘甜黏，苔腻，脉滑。性格温和稳重，多善忍耐。易患消渴、中风、胸痹。',
+    features: ['体形肥胖', '腹部肥满', '面部多油', '痰多胸闷', '喜食肥甘'],
+    prone: '易患糖尿病、中风、冠心病、高血压、高脂血症、脂肪肝等代谢类疾病。',
+    diet: '饮食清淡为原则，多食葱、蒜、海藻、海带、冬瓜、萝卜、金橘、芥末等食物。少食肥肉及甜腻食物。控制碳水化合物摄入。',
+    exercise: '宜长期坚持有氧运动，如散步、慢跑、游泳、球类。运动量应逐渐增加，以微微出汗为度。',
+    lifestyle: '起居忌潮湿环境，宜干燥通风。衣着宽松透气。定期监测体重、血糖、血脂。',
+    emotion: '不宜过度安逸，应积极参与社交和运动。避免过度忧思，保持舒畅心情。',
+  },
+  shire: {
+    name: '湿热质',
+    color: '#c4552d',
+    desc: '形体中等或偏瘦，面垢油光，易生痤疮，口苦口干，身重困倦，大便黏滞不畅，小便短黄，男易阴囊潮湿，女易带下增多，舌红苔黄腻，脉滑数。性格易急躁。',
+    features: ['面垢油光', '易生痤疮', '口苦口干', '身重困倦', '大便黏滞'],
+    prone: '易患疮疖、黄疸、热淋、痤疮、泌尿系统感染等疾病。',
+    diet: '多食清热利湿食物，如薏苡仁、赤小豆、绿豆、苦瓜、冬瓜、丝瓜、莲藕、芹菜、绿茶等。少食羊肉、牛肉、火锅、烧烤、甜食、酒类。',
+    exercise: '适合大运动量、高强度运动，如中长跑、游泳、爬山、球类。夏天可选择早晨或傍晚运动。',
+    lifestyle: '起居环境宜干燥通风，避免潮湿闷热。保持皮肤清洁，勤洗澡换衣。戒烟限酒。',
+    emotion: '保持心态平和，避免急躁易怒。保证充足睡眠，避免熬夜伤阴助热。',
+  },
+  xueyu: {
+    name: '血瘀质',
+    color: '#8e4b5a',
+    desc: '胖瘦均见，肤色晦暗，色素沉着，容易出现瘀斑，口唇暗淡，舌暗或有瘀点，舌下脉络紫暗或增粗，脉涩。性情多烦闷。易患癥瘕及痛证、血证等。',
+    features: ['肤色晦暗', '易出瘀斑', '口唇暗淡', '舌有瘀点', '脉象涩滞'],
+    prone: '易患冠心病、脑血管疾病、肿瘤、痛经、黄褐斑等血行不畅相关疾病。',
+    diet: '多食活血化瘀食物，如山楂、桃仁、当归、川芎、玫瑰花、红糖、醋、黑豆、茄子等。少食寒凉、收涩食物。',
+    exercise: '可选择促进气血运行的运动，如太极拳、八段锦、舞蹈、步行。运动量不宜过大，微微出汗即可。',
+    lifestyle: '起居注意保暖，避免寒冷刺激。保持作息规律，不可久坐久卧。定期做按摩、推拿促进血液循环。',
+    emotion: '保持心情愉快、精神振奋，避免抑郁恼怒。可多听欢快音乐，参加集体活动。',
+  },
+  qiyu: {
+    name: '气郁质',
+    color: '#6a7ba8',
+    desc: '形体瘦者为多，平素忧郁面貌、神情多烦闷不乐，舌淡红，苔薄白，脉弦。性格多内向、敏感、多思虑、抑郁脆弱。易患脏躁、梅核气、百合病及郁证。',
+    features: ['神情烦闷', '忧郁面貌', '多思多虑', '敏感脆弱', '脉弦'],
+    prone: '易患抑郁症、焦虑症、失眠、梅核气、乳腺增生、月经不调等情志相关疾病。',
+    diet: '多食疏肝理气食物，如柑橘、玫瑰花、茉莉花、佛手、橙子、荞麦、茴香菜、刀豆、蘑菇等。少食收敛酸涩食物如乌梅、石榴。',
+    exercise: '尽量增加户外活动，如跑步、登山、游泳、太极拳。集体运动如球类、舞蹈更有助于打开心扉。',
+    lifestyle: '起居有常，保证充足睡眠。增加社交活动，多与亲友沟通。居室宜明亮通风。',
+    emotion: '培养豁达开朗的心态，学会情绪管理。可尝试冥想、深呼吸、写日记等方式舒缓压力。必要时寻求心理咨询。',
+  },
+  tebin: {
+    name: '特禀质',
+    color: '#7b6ba8',
+    desc: '过敏体质者常见哮喘、鼻塞、皮肤过敏、荨麻疹等；遗传性疾病者具有垂直遗传特征；胎传体质者表现为母体影响个体体质及相关疾病。心理特征因体质不同而异。',
+    features: ['容易过敏', '鼻塞喷嚏', '皮肤风团', '抓痕阳性', '季节敏感'],
+    prone: '易患过敏性鼻炎、哮喘、荨麻疹、花粉症、药物过敏等过敏性疾病。',
+    diet: '饮食清淡均衡，多食新鲜蔬菜水果。避免已知过敏食物。少食荞麦、蚕豆、白扁豆、牛肉、鹅肉、鲤鱼、虾蟹等易致敏食物。',
+    exercise: '保持适度运动增强体质，如散步、慢跑、太极拳。避免在花粉季、寒冷干燥空气中剧烈运动。运动前做好热身。',
+    lifestyle: '起居避免接触过敏原，如花粉、尘螨、宠物毛发、油漆等。保持室内清洁通风。季节交替时注意防护。',
+    emotion: '保持平和心态，避免过度紧张。积极了解自身过敏原，科学预防，减少焦虑。',
+  },
+};
+
+// ============================================================
+//  状态管理
+// ============================================================
+let currentQuestionIdx = 0;
+const answers = new Array(QUESTIONS.length).fill(0);
+
+// Supabase 云数据库配置
+const SUPABASE_URL = 'https://ahnzdisrcihhbomrjolz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kWsAy55B7-PmShDAtQnnFQ_0tduhKf5';
+
+// ============================================================
+//  页面切换
+// ============================================================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || '加载中...';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+// ============================================================
+//  答题逻辑
+// ============================================================
+function startQuiz() {
+  currentQuestionIdx = 0;
+  answers.fill(0);
+  showPage('page-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQuestionIdx];
+  const progress = ((currentQuestionIdx + 1) / QUESTIONS.length) * 100;
+
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('currentNum').textContent = currentQuestionIdx + 1;
+  document.getElementById('categoryLabel').textContent = TYPE_NAMES[q.type];
+
+  const selectedScore = answers[currentQuestionIdx];
+
+  const optionsHtml = OPTIONS.map(opt => `
+    <div class="quiz-option ${selectedScore === opt.score ? 'selected' : ''}"
+         onclick="selectOption(${opt.score})">
+      <div class="dot"></div>
+      <span>${opt.label}</span>
+      <span class="score-label">${opt.desc}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('quizBody').innerHTML = `
+    <div class="quiz-category">${TYPE_NAMES[q.type]}</div>
+    <div class="quiz-question">${q.text}</div>
+    <div class="quiz-options">${optionsHtml}</div>
+  `;
+
+  // 按钮状态
+  document.getElementById('btnPrev').style.opacity = currentQuestionIdx === 0 ? '0.4' : '1';
+  document.getElementById('btnPrev').style.pointerEvents = currentQuestionIdx === 0 ? 'none' : 'auto';
+  document.getElementById('btnNext').textContent = currentQuestionIdx === QUESTIONS.length - 1 ? '提交' : '下一题';
+}
+
+function selectOption(score) {
+  answers[currentQuestionIdx] = score;
+  renderQuestion();
+  // 自动延迟跳转下一题
+  setTimeout(() => {
+    if (currentQuestionIdx < QUESTIONS.length - 1) {
+      currentQuestionIdx++;
+      renderQuestion();
+    }
+  }, 300);
+}
+
+function prevQuestion() {
+  if (currentQuestionIdx > 0) {
+    currentQuestionIdx--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (answers[currentQuestionIdx] === 0) {
+    showToast('请先选择一个选项');
+    return;
+  }
+  if (currentQuestionIdx < QUESTIONS.length - 1) {
+    currentQuestionIdx++;
+    renderQuestion();
+  } else {
+    // 答题完成
+    showLoading('正在分析您的体质...');
+    setTimeout(() => {
+      hideLoading();
+      showPage('page-verify');
+    }, 1800);
+  }
+}
+
+// ============================================================
+//  手机号验证逻辑
+// ============================================================
+function submitVerify() {
+  const phone = document.getElementById('phoneInput').value.trim();
+
+  if (!phone) { showToast('请输入手机号'); return; }
+  if (!/^1[3-9]\d{9}$/.test(phone)) { showToast('请输入正确的手机号'); return; }
+
+  // 验证通过，提交客户数据到后端服务器
+  const scores = calculateScores();
+  const result = determineResult(scores);
+  const customerData = {
+    phone: phone,
+    constitution: CONSTITUTIONS[result.main].name,
+    mainLevel: result.mainLevel,
+    subConstitutions: result.sub.map(s => TYPE_NAMES[s.type]),
+    scores: Object.fromEntries(Object.keys(scores).map(k => [TYPE_NAMES[k], scores[k].transformed])),
+    answers: answers,
+  };
+
+  // 异步提交到Supabase云数据库（不影响用户查看结果）
+  try {
+    fetch(SUPABASE_URL + '/rest/v1/patients', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(customerData)
+    }).then(res => {
+      if (res.ok) console.log('数据提交到云端成功');
+      else console.warn('数据提交失败:', res.status);
+    }).catch(err => {
+      console.warn('数据提交失败（不影响结果查看）:', err);
+    });
+  } catch(e) {}
+
+  showLoading('正在生成体质报告...');
+  setTimeout(() => {
+    hideLoading();
+    renderResult();
+    showPage('page-result');
+  }, 1500);
+}
+
+// ============================================================
+//  体质判定算法
+// ============================================================
+function calculateScores() {
+  const scores = {};
+
+  // 初始化
+  Object.keys(TYPE_NAMES).forEach(type => {
+    scores[type] = { raw: 0, count: 0, transformed: 0 };
+  });
+
+  // 累加原始分
+  QUESTIONS.forEach((q, idx) => {
+    scores[q.type].raw += answers[idx];
+    scores[q.type].count += 1;
+  });
+
+  // 计算转化分: (原始分 - 题数) / (题数 * 4) * 100
+  Object.keys(scores).forEach(type => {
+    const s = scores[type];
+    s.transformed = Math.round(((s.raw - s.count) / (s.count * 4)) * 100);
+    if (s.transformed < 0) s.transformed = 0;
+  });
+
+  return scores;
+}
+
+function determineResult(scores) {
+  const result = {
+    main: null,
+    sub: [],
+    details: {},
+  };
+
+  // 判定每种体质的等级
+  Object.keys(scores).forEach(type => {
+    const score = scores[type].transformed;
+    let level = 'no'; // 否
+    if (type === 'pinghe') {
+      if (score >= 60) level = 'yes';
+      else if (score >= 40) level = 'basic';
+    } else {
+      if (score >= 40) level = 'yes';
+      else if (score >= 30) level = 'tendency';
+    }
+    result.details[type] = level;
+  });
+
+  // 平和质判定：转化分>=60且其他偏颇体质均<40
+  const pingheScore = scores.pinghe.transformed;
+  const hasDeficiency = Object.keys(scores).some(type => {
+    return type !== 'pinghe' && scores[type].transformed >= 40;
+  });
+
+  if (pingheScore >= 60 && !hasDeficiency) {
+    result.main = 'pinghe';
+    result.mainLevel = 'yes';
+  } else if (pingheScore >= 60 && hasDeficiency) {
+    // 平和质基本是，但有偏颇
+    result.main = 'pinghe';
+    result.mainLevel = 'basic';
+    // 找出偏颇体质作为兼质
+    Object.keys(scores).forEach(type => {
+      if (type !== 'pinghe' && scores[type].transformed >= 40) {
+        result.sub.push({ type, level: 'yes' });
+      } else if (type !== 'pinghe' && scores[type].transformed >= 30) {
+        result.sub.push({ type, level: 'tendency' });
+      }
+    });
+  } else {
+    // 找偏颇体质中得分最高的作为主体质
+    let maxScore = 0;
+    let maxType = null;
+    Object.keys(scores).forEach(type => {
+      if (type !== 'pinghe' && scores[type].transformed > maxScore) {
+        maxScore = scores[type].transformed;
+        maxType = type;
+      }
+    });
+    result.main = maxType;
+    result.mainLevel = maxScore >= 40 ? 'yes' : (maxScore >= 30 ? 'tendency' : 'no');
+
+    // 其他偏颇体质作为兼质
+    Object.keys(scores).forEach(type => {
+      if (type !== 'pinghe' && type !== maxType) {
+        const sc = scores[type].transformed;
+        if (sc >= 40) {
+          result.sub.push({ type, level: 'yes' });
+        } else if (sc >= 30) {
+          result.sub.push({ type, level: 'tendency' });
+        }
+      }
+    });
+  }
+
+  // 按得分排序兼质
+  result.sub.sort((a, b) => scores[b.type].transformed - scores[a.type].transformed);
+
+  return result;
+}
+
+// ============================================================
+//  结果展示
+// ============================================================
+function renderResult() {
+  const scores = calculateScores();
+  const result = determineResult(scores);
+  const mainConst = CONSTITUTIONS[result.main];
+  const levelText = {
+    yes: result.main === 'pinghe' ? '判定为此体质' : '是主要偏颇体质',
+    basic: '基本是（兼有偏颇）',
+    tendency: '有此体质倾向',
+    no: '不明显',
+  };
+
+  // 头部
+  document.getElementById('resultTypeName').textContent = mainConst.name;
+  document.getElementById('resultTypeTag').textContent = levelText[result.mainLevel] || levelText['yes'];
+
+  // 得分条
+  const sortedTypes = Object.keys(scores).sort((a, b) => scores[b].transformed - scores[a].transformed);
+  const scoreBarsHtml = sortedTypes.map(type => {
+    const sc = scores[type].transformed;
+    const isActive = type === result.main || result.sub.some(s => s.type === type);
+    const color = CONSTITUTIONS[type].color;
+    return `
+      <div class="score-bar-item">
+        <div class="score-bar-header">
+          <span class="name">${TYPE_NAMES[type]}</span>
+          <span class="value ${isActive ? 'active' : ''}">${sc}分</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="width:${sc}%;background:${color};"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('scoreBars').innerHTML = scoreBarsHtml;
+
+  // 详细卡片
+  const detailsHtml = `
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:${mainConst.color}22;color:${mainConst.color};">征</div>
+        体质特征
+      </div>
+      <div class="card-body">
+        ${mainConst.desc}
+        <div class="result-tags">
+          ${mainConst.features.map(f => `<span class="result-tag">${f}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#a8323222;color:#a83232;">忌</div>
+        易患疾病
+      </div>
+      <div class="card-body">${mainConst.prone}</div>
+    </div>
+
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#5a7d6a22;color:#5a7d6a;">食</div>
+        饮食调理
+      </div>
+      <div class="card-body">${mainConst.diet}</div>
+    </div>
+
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#b8935a22;color:#b8935a;">动</div>
+        运动建议
+      </div>
+      <div class="card-body">${mainConst.exercise}</div>
+    </div>
+
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#6a7ba822;color:#6a7ba8;">居</div>
+        起居调摄
+      </div>
+      <div class="card-body">${mainConst.lifestyle}</div>
+    </div>
+
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#a0506e22;color:#a0506e;">情</div>
+        情志调摄
+      </div>
+      <div class="card-body">${mainConst.emotion}</div>
+    </div>
+
+    ${result.sub.length > 0 ? `
+    <div class="result-detail-card">
+      <div class="card-header">
+        <div class="icon" style="background:#d4a84322;color:#d4a843;">兼</div>
+        兼夹体质
+      </div>
+      <div class="card-body">
+        除了主体质外，您还兼有以下体质倾向：
+        <div class="result-tags" style="margin-top:10px;">
+          ${result.sub.map(s => `<span class="result-tag">${TYPE_NAMES[s.type]}（${s.level === 'yes' ? '是' : '倾向'}）</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    ` : ''}
+  `;
+  document.getElementById('resultDetails').innerHTML = detailsHtml;
+}
+
+// ============================================================
+//  其他操作
+// ============================================================
+function restartQuiz() {
+  startQuiz();
+}
+
+function shareResult() {
+  showToast('请截图分享给好友');
+}
+
+function copyWechat() {
+  // 替换为实际微信号
+  const wechatId = 'YOUR_WECHAT_ID';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(wechatId).then(() => {
+      showToast('坤心德中医微信号已复制，请去微信添加好友');
+    }).catch(() => {
+      showToast('请手动添加坤心德中医微信：' + wechatId);
+    });
+  } else {
+    showToast('请手动添加坤心德中医微信：' + wechatId);
+  }
+}
+
+// ============================================================
+//  后台入口（长按logo跳转到管理后台页面）
+// ============================================================
+let logoPressTimer = null;
+document.addEventListener('DOMContentLoaded', () => {
+  const sealEl = document.querySelector('.seal');
+  if (sealEl) {
+    sealEl.addEventListener('touchstart', (e) => {
+      logoPressTimer = setTimeout(() => {
+        window.location.href = 'admin.html';
+      }, 3000);
+    });
+    sealEl.addEventListener('touchend', () => { clearTimeout(logoPressTimer); });
+    sealEl.addEventListener('touchmove', () => { clearTimeout(logoPressTimer); });
+  }
+});
+
+</script>
+</body>
+</html>
